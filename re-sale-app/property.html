@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Property · Re.Sale</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css"/>
+<link rel="stylesheet" href="css/styles.css" />
+<style>
+  .pdp-hero {
+    padding: 100px 5% 30px;
+    background: var(--navy); color: var(--white);
+  }
+  .pdp-hero .container { max-width: 1280px; margin: 0 auto; }
+  .crumbs { display: flex; gap: 0.5rem; font-size: 0.78rem; color: rgba(255,255,255,0.5); margin-bottom: 0.8rem; }
+  .crumbs a { color: rgba(255,255,255,0.8); }
+  .pdp-hero h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(2rem, 3.5vw, 2.8rem);
+    margin-bottom: 0.4rem;
+  }
+  .pdp-hero h1 em { color: var(--gold); }
+  .pdp-loc {
+    display: flex; align-items: center; gap: 8px;
+    color: rgba(255,255,255,0.6); font-size: 0.92rem;
+  }
+  .pdp-tags {
+    display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem;
+  }
+  .tag {
+    padding: 0.3rem 0.8rem; font-size: 0.74rem;
+    letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500;
+  }
+  .tag.gold { background: var(--gold); color: var(--navy); }
+  .tag.outline { color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.25); }
+
+  .pdp-body {
+    padding: 2.5rem 5% 6rem;
+  }
+  .pdp-inner {
+    max-width: 1280px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 380px; gap: 2.5rem;
+    align-items: start;
+  }
+
+  /* Gallery */
+  .gallery { background: var(--white); border: 1px solid var(--border); }
+  .gallery-main {
+    height: 460px; background: var(--navy-mid); position: relative;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .gallery-main .ph {
+    font-family: var(--font-display); color: rgba(255,255,255,0.4);
+    font-size: 1.4rem; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .gallery-thumbs {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px;
+    padding: 4px; background: var(--white);
+  }
+  .thumb {
+    aspect-ratio: 4/3; background: var(--navy-light);
+    cursor: pointer; opacity: 0.7;
+    transition: opacity 0.2s, border-color 0.2s;
+    border: 2px solid transparent;
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.4); font-size: 0.7rem;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .thumb.active { border-color: var(--gold); opacity: 1; }
+  .thumb.is-360 { background: linear-gradient(135deg, var(--navy), var(--navy-light)); color: var(--gold); }
+  .thumb:hover { opacity: 1; }
+  .gallery-badges {
+    position: absolute; top: 1rem; left: 1rem; display: flex; gap: 0.4rem;
+  }
+  .gallery-shortlist {
+    position: absolute; top: 1rem; right: 1rem;
+    background: rgba(255,255,255,0.95); color: var(--navy);
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.15s, background 0.2s;
+  }
+  .gallery-shortlist:hover { transform: scale(1.08); }
+  .gallery-shortlist.active { color: var(--danger); }
+  #panorama { width: 100%; height: 460px; display: none; }
+  #panorama.show { display: block; }
+
+  .section-block {
+    background: var(--white); border: 1px solid var(--border);
+    padding: 2rem; margin-top: 1.5rem;
+  }
+  .section-block h3 {
+    font-family: var(--font-display); font-size: 1.4rem;
+    color: var(--navy); margin-bottom: 1rem; font-weight: 600;
+  }
+  .section-block p { font-size: 0.92rem; color: var(--text-mid); line-height: 1.75; }
+
+  .key-specs {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+    border-top: 1px solid var(--border-soft);
+    margin-top: 1.5rem; padding-top: 1.5rem;
+  }
+  .key-spec { padding: 0 1rem; border-right: 1px solid var(--border-soft); }
+  .key-spec:last-child { border-right: 0; }
+  .key-spec .val {
+    font-family: var(--font-display); font-size: 1.5rem; font-weight: 600;
+    color: var(--navy); line-height: 1;
+  }
+  .key-spec .lbl {
+    font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-muted); margin-top: 0.4rem;
+  }
+
+  .detail-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem 2rem;
+  }
+  .detail-row {
+    display: flex; justify-content: space-between;
+    padding: 0.7rem 0; border-bottom: 1px solid var(--border-soft);
+    font-size: 0.88rem;
+  }
+  .detail-row .k { color: var(--text-muted); }
+  .detail-row .v { color: var(--navy); font-weight: 500; }
+
+  .amenities-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr));
+    gap: 0.8rem; margin-top: 1rem;
+  }
+  .amenity {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 0.86rem; color: var(--text-mid);
+    padding: 0.7rem 0.9rem; border: 1px solid var(--border-soft);
+  }
+  .amenity::before {
+    content: ''; width: 6px; height: 6px; background: var(--gold); border-radius: 50%;
+  }
+
+  /* Right rail */
+  .right-rail { position: sticky; top: 90px; display: flex; flex-direction: column; gap: 1.2rem; }
+  .price-card {
+    background: var(--navy); color: var(--white);
+    padding: 1.8rem;
+  }
+  .price-card .ask-label {
+    font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 0.3rem;
+  }
+  .price-card .ask {
+    font-family: var(--font-display); font-size: 2.4rem; font-weight: 600;
+    color: var(--white); line-height: 1;
+  }
+  .price-card .ask sub { font-size: 0.72rem; color: rgba(255,255,255,0.5); font-family: var(--font-body); }
+  .price-card .psqft {
+    font-size: 0.82rem; color: rgba(255,255,255,0.55);
+    margin-top: 0.4rem; padding-bottom: 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .price-card .meta { display: flex; justify-content: space-between; font-size: 0.78rem; color: rgba(255,255,255,0.55); margin-top: 1rem; }
+  .price-card .meta strong { color: var(--white); font-weight: 500; }
+  .price-actions { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1.5rem; }
+  .btn-call {
+    background: var(--gold); color: var(--navy);
+    padding: 0.95rem;
+    font-size: 0.85rem; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    text-align: center;
+    transition: background 0.2s;
+  }
+  .btn-call:hover { background: var(--gold-light); }
+  .btn-visit {
+    background: transparent; color: var(--gold);
+    padding: 0.95rem;
+    font-size: 0.85rem; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    border: 1px solid var(--gold);
+    transition: background 0.2s, color 0.2s;
+  }
+  .btn-visit:hover { background: var(--gold); color: var(--navy); }
+
+  .exec-card {
+    background: var(--white); border: 1px solid var(--border);
+    padding: 1.5rem;
+  }
+  .exec-card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
+  .exec-card-top .avatar {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--navy); display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; color: var(--gold);
+  }
+  .exec-card-top .nm { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; color: var(--navy); }
+  .exec-card-top .tl { font-size: 0.78rem; color: var(--text-muted); }
+  .exec-card p { font-size: 0.85rem; color: var(--text-mid); line-height: 1.6; margin-bottom: 1rem; }
+  .exec-card .resp-meta {
+    display: flex; gap: 0.8rem; font-size: 0.76rem; color: var(--text-muted);
+    margin-bottom: 1rem;
+  }
+  .exec-card .resp-meta span::before { content: ''; display: inline-block; width: 5px; height: 5px; background: var(--gold); border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+
+  .trust-block {
+    background: var(--cream); border: 1px solid var(--border);
+    padding: 1.5rem;
+  }
+  .trust-block h4 {
+    font-family: var(--font-display); font-size: 1.1rem;
+    color: var(--navy); margin-bottom: 0.8rem;
+  }
+  .trust-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.82rem; padding: 0.5rem 0;
+  }
+  .trust-row .k { color: var(--text-muted); }
+  .trust-row .v { color: var(--success); font-weight: 500; display: flex; align-items: center; gap: 4px; }
+  .trust-row.no .v { color: var(--danger); }
+
+  /* Similar */
+  .similar { margin-top: 3rem; }
+  .similar h3 {
+    font-family: var(--font-display); font-size: 1.6rem;
+    color: var(--navy); margin-bottom: 1.5rem;
+  }
+  .similar-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 1.2rem;
+  }
+
+  @media (max-width: 980px) {
+    .pdp-inner { grid-template-columns: 1fr; }
+    .right-rail { position: static; }
+    .key-specs { grid-template-columns: repeat(2, 1fr); }
+    .detail-grid { grid-template-columns: 1fr; }
+    .gallery-thumbs { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div id="site-nav"></div>
+
+<!-- Loads based on ?id=px -->
+<div id="pdp-root"></div>
+
+<!-- Site Visit Modal -->
+<div class="modal-backdrop" id="visit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Schedule a Site Visit</h3>
+      <button class="modal-close" onclick="closeModal('visit-modal')">×</button>
+    </div>
+    <div id="visit-form">
+      <div class="form-row">
+        <div class="form-group"><label>Full Name</label><input id="v-name" type="text" placeholder="Your full name"/></div>
+        <div class="form-group"><label>Phone</label><input id="v-phone" type="tel" placeholder="+91 98765 43210"/></div>
+      </div>
+      <div class="form-group"><label>Email</label><input id="v-email" type="email" placeholder="you@email.com"/></div>
+      <div class="form-row">
+        <div class="form-group"><label>Preferred Date</label><input id="v-date" type="date"/></div>
+        <div class="form-group"><label>Preferred Time</label><select id="v-time">
+          <option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option>
+          <option>03:00 PM</option><option>04:00 PM</option><option>05:00 PM</option><option>06:00 PM</option>
+        </select></div>
+      </div>
+      <div class="form-group"><label>Notes (optional)</label><textarea id="v-notes" rows="2" placeholder="Any specific requirements or questions"></textarea></div>
+      <button class="submit-btn" onclick="confirmVisit()" style="width:100%;background:var(--navy);color:var(--gold);padding:1rem;font-family:var(--font-body);font-size:0.85rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:500;">Confirm Visit →</button>
+    </div>
+    <div id="visit-success" style="display:none;text-align:center;padding:1rem;">
+      <div style="width:56px;height:56px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0D1B2A" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h3 style="font-family:var(--font-display);font-size:1.4rem;margin-bottom:0.5rem;color:var(--navy);">Visit Confirmed</h3>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1.5rem;">Your assigned executive will call you within 2 hours to confirm.</p>
+      <button class="btn-outline" onclick="closeModal('visit-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  mountCustomerShell('browse');
+
+  const pid = getQueryParam('id');
+  const p = getPropertyById(pid);
+  const root = document.getElementById('pdp-root');
+
+  if (!p) {
+    root.innerHTML = `<section class="page-hero"><div class="container"><h1>Property not found</h1><p><a href="browse.html" class="btn-outline on-dark">← Back to Browse</a></p></div></section>`;
+  } else {
+    const exec = getExecutiveById(p.executiveId);
+    const similar = getProperties()
+      .filter(q => q.id !== p.id && q.bhk === p.bhk && q.locality === p.locality)
+      .slice(0, 3);
+    const similarFallback = getProperties()
+      .filter(q => q.id !== p.id && q.bhk === p.bhk)
+      .slice(0, 3);
+    const similars = similar.length ? similar : similarFallback;
+    const dRemaining = daysUntil(p.exclusivityEnds);
+    const thumbs = p.images.map((im,i) => i);
+
+    root.innerHTML = `
+    <section class="pdp-hero">
+      <div class="container">
+        <div class="crumbs"><a href="index.html">Home</a> · <a href="browse.html">Properties</a> · <span>${p.projectName}</span></div>
+        <h1>${p.projectName} — <em>${p.bhk} BHK ${p.type}</em></h1>
+        <div class="pdp-loc">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          ${p.address}
+        </div>
+        <div class="pdp-tags">
+          <span class="tag gold">${p.rating} Rated</span>
+          <span class="tag outline">${p.availability}</span>
+          <span class="tag outline">${p.furnishing}</span>
+          <span class="tag outline">Built ${p.builtYear}</span>
+          ${p.has360 ? '<span class="tag outline">360° Available</span>' : ''}
+        </div>
+      </div>
+    </section>
+
+    <section class="pdp-body">
+      <div class="pdp-inner">
+        <div class="pdp-left">
+
+          <!-- Gallery -->
+          <div class="gallery">
+            <div class="gallery-main" id="gallery-main" style="background:${p.heroColor};">
+              <div class="gallery-badges">
+                <span class="tag gold">${p.badge || p.availability}</span>
+              </div>
+              <button class="gallery-shortlist shortlist-btn ${isShortlisted(p.id)?'active':''}" data-pid="${p.id}" aria-label="Shortlist">
+                ${isShortlisted(p.id) ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.35-7-10a5 5 0 019-3 5 5 0 019 3c0 5.65-7 10-7 10z"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-7-10a5 5 0 019-3 5 5 0 019 3c0 5.65-7 10-7 10z"/></svg>'}
+              </button>
+              <div class="ph" id="main-ph">${p.projectName} — Photo 1</div>
+            </div>
+            <div id="panorama"></div>
+            <div class="gallery-thumbs">
+              ${thumbs.map(i => `<div class="thumb ${i===0?'active':''}" data-i="${i}">Photo ${i+1}</div>`).join('')}
+              ${p.has360 ? `<div class="thumb is-360" data-360="1">360°</div>` : ''}
+            </div>
+          </div>
+
+          <!-- Overview -->
+          <div class="section-block">
+            <h3>Overview</h3>
+            <p>${p.description}</p>
+            <div class="key-specs">
+              <div class="key-spec"><div class="val">${formatInt(p.carpetArea)}</div><div class="lbl">Carpet Sq.Ft.</div></div>
+              <div class="key-spec"><div class="val">${p.bhk}</div><div class="lbl">BHK</div></div>
+              <div class="key-spec"><div class="val">${p.bathrooms}</div><div class="lbl">Bathrooms</div></div>
+              <div class="key-spec"><div class="val">${p.floor}<span style="font-size:0.6em;color:var(--text-muted);">/${p.totalFloors}</span></div><div class="lbl">Floor</div></div>
+            </div>
+          </div>
+
+          <!-- Details -->
+          <div class="section-block">
+            <h3>Property Details</h3>
+            <div class="detail-grid">
+              <div class="detail-row"><span class="k">Project</span><span class="v">${p.projectName}</span></div>
+              <div class="detail-row"><span class="k">Type</span><span class="v">${p.type}</span></div>
+              <div class="detail-row"><span class="k">Carpet Area</span><span class="v">${formatInt(p.carpetArea)} sq.ft.</span></div>
+              <div class="detail-row"><span class="k">Built-up Area</span><span class="v">${formatInt(p.builtUpArea)} sq.ft.</span></div>
+              <div class="detail-row"><span class="k">Bedrooms</span><span class="v">${p.bhk}</span></div>
+              <div class="detail-row"><span class="k">Bathrooms</span><span class="v">${p.bathrooms}</span></div>
+              <div class="detail-row"><span class="k">Balconies</span><span class="v">${p.balconies}</span></div>
+              <div class="detail-row"><span class="k">Floor</span><span class="v">${p.floor} of ${p.totalFloors}</span></div>
+              <div class="detail-row"><span class="k">Facing</span><span class="v">${p.facing}</span></div>
+              <div class="detail-row"><span class="k">Furnishing</span><span class="v">${p.furnishing}</span></div>
+              <div class="detail-row"><span class="k">Year Built</span><span class="v">${p.builtYear}</span></div>
+              <div class="detail-row"><span class="k">Availability</span><span class="v">${p.availability}</span></div>
+              <div class="detail-row"><span class="k">Maintenance</span><span class="v">${formatINR(p.maintenance)}/mo</span></div>
+              <div class="detail-row"><span class="k">Negotiable</span><span class="v">${p.negotiable ? 'Yes' : 'Fixed price'}</span></div>
+            </div>
+          </div>
+
+          <!-- Amenities -->
+          <div class="section-block">
+            <h3>Amenities</h3>
+            <div class="amenities-grid">
+              ${p.amenities.map(a => `<div class="amenity">${a}</div>`).join('')}
+            </div>
+          </div>
+
+          <!-- Similar -->
+          <div class="similar">
+            <h3>Similar Properties</h3>
+            <div class="similar-grid">${similars.map(renderPropertyCard).join('')}</div>
+          </div>
+
+        </div>
+
+        <!-- Right rail -->
+        <aside class="right-rail">
+          <div class="price-card">
+            <div class="ask-label">Asking Price</div>
+            <div class="ask">${formatINR(p.askingPrice)} <sub>${p.negotiable ? 'negotiable' : 'fixed'}</sub></div>
+            <div class="psqft">₹${formatInt(p.pricePerSqft)} / sq.ft. · Carpet ${formatInt(p.carpetArea)} sq.ft.</div>
+            <div class="meta"><span>Listed</span><strong>${formatDate(p.listedOn)}</strong></div>
+            <div class="meta"><span>90-day deadline</span><strong>${dRemaining > 0 ? dRemaining + ' days left' : 'Expired'}</strong></div>
+            <div class="price-actions">
+              <a href="tel:${exec.phone.replace(/\s/g,'')}" class="btn-call">Call ${exec.name.split(' ')[0]} →</a>
+              <button class="btn-visit" onclick="openVisit()">Schedule Site Visit</button>
+            </div>
+          </div>
+
+          <div class="exec-card">
+            <div class="exec-card-top">
+              <div class="avatar" style="background:${exec.color};">${exec.initials}</div>
+              <div>
+                <div class="nm">${exec.name}</div>
+                <div class="tl">${exec.title}</div>
+              </div>
+            </div>
+            <div class="resp-meta"><span>Responds in 2 hrs</span><span>English / Hindi / Marathi</span></div>
+            <p>Dedicated point of contact for this property. Handles site visits, negotiations, legal paperwork, and loan coordination end-to-end.</p>
+            <a href="tel:${exec.phone.replace(/\s/g,'')}" class="btn-outline btn-block">${exec.phone}</a>
+          </div>
+
+          <div class="trust-block">
+            <h4>Legal & Loan</h4>
+            <div class="trust-row ${p.reraNumber?'':'no'}"><span class="k">RERA</span><span class="v">${p.reraNumber ? '✓ '+p.reraNumber : '— Not provided'}</span></div>
+            <div class="trust-row ${p.titleClear?'':'no'}"><span class="k">Title Clear</span><span class="v">${p.titleClear ? '✓ Verified' : '— Under review'}</span></div>
+            <div class="trust-row ${p.ocReceived?'':'no'}"><span class="k">Occupancy Cert.</span><span class="v">${p.ocReceived ? '✓ Received' : '— Pending'}</span></div>
+            <div class="trust-row ${p.loanEligible?'':'no'}"><span class="k">Bank Loan</span><span class="v">${p.loanEligible ? '✓ Eligible' : '— Check with exec'}</span></div>
+            <div class="trust-row"><span class="k">Exclusivity</span><span class="v" style="color:var(--navy);">${dRemaining>0 ? dRemaining + ' days remaining' : 'Expired'}</span></div>
+          </div>
+        </aside>
+
+      </div>
+    </section>`;
+
+    // Thumb interactions
+    let viewer = null;
+    document.querySelectorAll('.thumb').forEach(t => {
+      t.addEventListener('click', () => {
+        document.querySelectorAll('.thumb').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        const main = document.getElementById('gallery-main');
+        const pano = document.getElementById('panorama');
+        if (t.dataset['360']) {
+          main.style.display = 'none';
+          pano.classList.add('show');
+          if (!viewer && p.panoramaUrl) {
+            viewer = pannellum.viewer('panorama', {
+              type: 'equirectangular', panorama: p.panoramaUrl,
+              autoLoad: true, autoRotate: -2,
+              showControls: true, showZoomCtrl: true,
+              pitch: 0, yaw: 0
+            });
+          }
+        } else {
+          main.style.display = 'flex';
+          pano.classList.remove('show');
+          document.getElementById('main-ph').textContent = `${p.projectName} — Photo ${+t.dataset.i + 1}`;
+        }
+      });
+    });
+
+    bindShortlistButtons();
+
+    // Visit flow
+    window.openVisit = function() {
+      document.getElementById('visit-form').style.display = 'block';
+      document.getElementById('visit-success').style.display = 'none';
+      // Default to tomorrow
+      const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+      document.getElementById('v-date').value = tomorrow.toISOString().slice(0,10);
+      document.getElementById('v-date').min = new Date().toISOString().slice(0,10);
+      openModal('visit-modal');
+    };
+    window.confirmVisit = function() {
+      const name = document.getElementById('v-name').value.trim();
+      const phone = document.getElementById('v-phone').value.trim();
+      const email = document.getElementById('v-email').value.trim();
+      const date = document.getElementById('v-date').value;
+      const time = document.getElementById('v-time').value;
+      const notes = document.getElementById('v-notes').value.trim();
+      if (!name || !phone || !date) { toast('Please provide name, phone and preferred date.'); return; }
+      addLead({
+        id: 'l' + Date.now(),
+        propertyId: p.id,
+        buyerName: name,
+        phone, email,
+        source: 'Property page',
+        status: 'Visit Scheduled',
+        createdAt: new Date().toISOString().slice(0,10),
+        visitDate: `${date} ${time}`,
+        notes: notes || 'Site visit requested from property page.'
+      });
+      document.getElementById('visit-form').style.display = 'none';
+      document.getElementById('visit-success').style.display = 'block';
+      toast('Site visit scheduled.');
+    };
+  }
+</script>
+</body>
+</html>

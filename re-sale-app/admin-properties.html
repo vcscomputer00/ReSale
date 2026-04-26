@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Properties · Re.Sale Staff</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="stylesheet" href="css/admin.css" />
+<style>
+  .toolbar {
+    display: flex; gap: 0.7rem; margin-bottom: 1.2rem;
+    flex-wrap: wrap; align-items: center;
+  }
+  .toolbar input, .toolbar select {
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--border-soft); background: var(--white);
+    font-size: 0.85rem; color: var(--navy); min-width: 180px;
+  }
+  .toolbar .spacer { flex: 1; }
+  .prop-thumb {
+    width: 60px; height: 45px; display: inline-flex;
+    align-items: center; justify-content: center;
+    background: var(--navy-light); color: rgba(255,255,255,0.4);
+    font-size: 0.65rem; letter-spacing: 0.08em;
+    font-family: var(--font-display);
+    margin-right: 10px;
+  }
+  .row-actions { display: flex; gap: 0.4rem; }
+  .row-actions a, .row-actions button {
+    font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 0.35rem 0.7rem; border: 1px solid var(--border-soft);
+    color: var(--navy); background: var(--white);
+    transition: background 0.15s, color 0.15s;
+  }
+  .row-actions a:hover { background: var(--navy); color: var(--gold); }
+  .row-actions .danger { color: var(--danger); }
+  .row-actions .danger:hover { background: var(--danger); color: var(--white); border-color: var(--danger); }
+</style>
+</head>
+<body class="admin">
+
+<div class="admin-shell">
+  <div id="adm-sidebar"></div>
+  <main class="adm-main">
+    <div id="adm-topbar"></div>
+
+    <div class="adm-content">
+
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Search project, locality…"/>
+        <select id="f-status">
+          <option value="">All statuses</option>
+          <option value="active">Active</option>
+          <option value="pending">Pending Review</option>
+          <option value="sold">Sold</option>
+          <option value="paused">Paused</option>
+        </select>
+        <select id="f-rating">
+          <option value="">All ratings</option>
+          <option value="A+">A+ Rated</option>
+          <option value="A">A Rated</option>
+          <option value="B+">B+ Rated</option>
+          <option value="C">C Rated</option>
+        </select>
+        <select id="f-exec">
+          <option value="">All executives</option>
+        </select>
+        <div class="spacer"></div>
+        <span id="count-label" style="font-size:0.82rem;color:var(--text-muted);"></span>
+      </div>
+
+      <div class="adm-card adm-card-tight">
+        <div class="adm-card-body" style="padding:0;overflow-x:auto;">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>BHK</th>
+                <th>Price</th>
+                <th>Rating</th>
+                <th>Status</th>
+                <th>Executive</th>
+                <th>Deadline</th>
+                <th class="right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+<script>
+  mountAdmin('properties', 'Properties', 'All Listings',
+    `<a href="admin-add-property.html" class="btn-primary btn-sm" style="font-family:var(--font-body);">+ Add Property</a>`
+  );
+
+  EXECUTIVES.forEach(e => document.getElementById('f-exec').appendChild(new Option(e.name, e.id)));
+
+  function render() {
+    const q = (document.getElementById('search').value || '').toLowerCase().trim();
+    const fs = document.getElementById('f-status').value;
+    const fr = document.getElementById('f-rating').value;
+    const fe = document.getElementById('f-exec').value;
+
+    let list = getProperties();
+    if (q) list = list.filter(p => (p.projectName + ' ' + p.locality + ' ' + p.title).toLowerCase().includes(q));
+    if (fs) list = list.filter(p => p.status === fs);
+    if (fr) list = list.filter(p => p.rating === fr);
+    if (fe) list = list.filter(p => p.executiveId === fe);
+
+    document.getElementById('count-label').textContent = list.length + ' ' + (list.length === 1 ? 'listing' : 'listings');
+
+    const tbody = document.getElementById('rows');
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:3rem;">No properties match.</td></tr>`;
+      return;
+    }
+    const statusBadge = (s) => {
+      const cls = { active:'badge-success', pending:'badge-warn', sold:'badge-navy', paused:'badge-muted' }[s] || 'badge-muted';
+      return `<span class="badge ${cls}">${s}</span>`;
+    };
+    tbody.innerHTML = list.map(p => {
+      const exec = getExecutiveById(p.executiveId);
+      const d = daysUntil(p.exclusivityEnds);
+      const dBadge = d == null ? '—'
+        : d <= 7 ? `<span class="badge badge-danger">${d} days</span>`
+        : d <= 20 ? `<span class="badge badge-warn">${d} days</span>`
+        : `<span class="badge badge-success">${d} days</span>`;
+      return `<tr>
+        <td>
+          <div style="display:flex;align-items:center;">
+            <div class="prop-thumb" style="background:${p.heroColor};">${p.projectName.slice(0,8)}</div>
+            <div>
+              <div class="name">${p.projectName}</div>
+              <div class="sub">${p.locality} · ${formatInt(p.carpetArea)} sq.ft.</div>
+            </div>
+          </div>
+        </td>
+        <td>${p.bhk} BHK</td>
+        <td><strong>${formatINR(p.askingPrice)}</strong><div class="sub">₹${formatInt(p.pricePerSqft)}/sq.ft.</div></td>
+        <td><span class="rating-pill r-${p.rating==='A+'?'aplus':p.rating==='A'?'a':'bplus'}">${p.rating}</span></td>
+        <td>${statusBadge(p.status)}</td>
+        <td>${exec ? exec.name : '—'}</td>
+        <td>${dBadge}</td>
+        <td class="right">
+          <div class="row-actions" style="justify-content:flex-end;">
+            <a href="property.html?id=${p.id}" target="_blank">View</a>
+            <a href="admin-add-property.html?id=${p.id}">Edit</a>
+            ${p.status !== 'sold' ? `<button onclick="markSold('${p.id}')">Sold</button>` : ''}
+            <button class="danger" onclick="del('${p.id}')">Delete</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  window.markSold = function(id) {
+    const all = getProperties();
+    const p = all.find(x => x.id === id);
+    if (p) { p.status = 'sold'; saveProperties(all); toast('Marked as sold.'); render(); }
+  };
+  window.del = function(id) {
+    if (!confirm('Delete this listing permanently?')) return;
+    const all = getProperties().filter(x => x.id !== id);
+    saveProperties(all);
+    toast('Listing deleted.');
+    render();
+  };
+
+  ['search','f-status','f-rating','f-exec'].forEach(id =>
+    document.getElementById(id).addEventListener('input', render)
+  );
+  render();
+</script>
+</body>
+</html>

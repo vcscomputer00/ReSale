@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Add Property · Re.Sale Staff</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="stylesheet" href="css/admin.css" />
+<style>
+  .form-wrap { max-width: 960px; margin: 0 auto; }
+  .step-rail {
+    display: flex; background: var(--white);
+    border: 1px solid var(--border-soft); margin-bottom: 1.2rem;
+  }
+  .step-rail .s {
+    flex: 1; padding: 1rem 1.2rem;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 0.82rem; color: var(--text-muted);
+    border-right: 1px solid var(--border-soft);
+    cursor: pointer; transition: background 0.2s;
+  }
+  .step-rail .s:last-child { border-right: 0; }
+  .step-rail .s:hover { background: var(--cream); }
+  .step-rail .s.active { background: var(--navy); color: var(--gold); }
+  .step-rail .s .num {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--gold-pale); color: var(--navy);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.74rem; font-weight: 600; font-family: var(--font-display);
+    flex-shrink: 0;
+  }
+  .step-rail .s.active .num { background: var(--gold); }
+
+  .toggle-field {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0.7rem 1rem; border: 1px solid var(--border-soft);
+    font-size: 0.85rem;
+  }
+  .toggle-field input { width: 16px; height: 16px; accent-color: var(--navy); }
+</style>
+</head>
+<body class="admin">
+
+<div class="admin-shell">
+  <div id="adm-sidebar"></div>
+  <main class="adm-main">
+    <div id="adm-topbar"></div>
+
+    <div class="adm-content">
+      <div class="form-wrap">
+
+        <div class="step-rail">
+          <div class="s active"><div class="num">1</div>Basic Info</div>
+          <div class="s"><div class="num">2</div>Location</div>
+          <div class="s"><div class="num">3</div>Owner</div>
+          <div class="s"><div class="num">4</div>Pricing</div>
+          <div class="s"><div class="num">5</div>Media</div>
+          <div class="s"><div class="num">6</div>Legal</div>
+          <div class="s"><div class="num">7</div>Listing</div>
+        </div>
+
+        <form id="prop-form" onsubmit="saveProperty(event)">
+
+          <!-- 1. Basic -->
+          <section class="form-section">
+            <h3>Basic Information</h3>
+            <p class="section-hint">Core property details as captured during the physical inspection.</p>
+            <div class="form-row">
+              <div class="form-group"><label>Project Name *</label><input required id="projectName" placeholder="e.g. Kohinoor Highlands"/></div>
+              <div class="form-group"><label>Listing Title *</label><input required id="title" placeholder="e.g. Kohinoor Highlands – 3 BHK"/></div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group"><label>Property Type *</label><select required id="type"></select></div>
+              <div class="form-group"><label>BHK *</label><select required id="bhk">
+                <option value="1">1 BHK</option><option value="2">2 BHK</option>
+                <option value="3" selected>3 BHK</option><option value="4">4 BHK</option>
+                <option value="5">5 BHK+</option>
+              </select></div>
+              <div class="form-group"><label>Year Built *</label><input required type="number" id="builtYear" min="1990" max="2030" value="2021"/></div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group"><label>Carpet Area (sq.ft.) *</label><input required type="number" id="carpetArea" placeholder="1200"/></div>
+              <div class="form-group"><label>Built-up Area (sq.ft.)</label><input type="number" id="builtUpArea" placeholder="1360"/></div>
+              <div class="form-group"><label>Furnishing *</label><select required id="furnishing"></select></div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group"><label>Bathrooms *</label><input required type="number" id="bathrooms" min="1" max="10" value="2"/></div>
+              <div class="form-group"><label>Balconies</label><input type="number" id="balconies" min="0" max="10" value="1"/></div>
+              <div class="form-group"><label>Facing</label><select id="facing"></select></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Floor</label><input type="number" id="floor" min="0" max="60" value="5"/></div>
+              <div class="form-group"><label>Total Floors</label><input type="number" id="totalFloors" min="1" max="60" value="15"/></div>
+            </div>
+            <div class="form-group">
+              <label>Property Description</label>
+              <textarea id="description" rows="4" placeholder="Describe the layout, natural light, premium features, neighbourhood, and anything that makes this property special."></textarea>
+            </div>
+          </section>
+
+          <!-- 2. Location -->
+          <section class="form-section">
+            <h3>Location</h3>
+            <p class="section-hint">Tell buyers exactly where this property is.</p>
+            <div class="form-row">
+              <div class="form-group"><label>Locality *</label><select required id="locality"></select></div>
+              <div class="form-group"><label>City</label><input id="city" value="Pune" readonly/></div>
+            </div>
+            <div class="form-group">
+              <label>Full Address *</label>
+              <input required id="address" placeholder="e.g. Tower B, Kohinoor Highlands, Hinjewadi Phase 1, Pune – 411057"/>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Latitude</label><input id="lat" placeholder="18.5912" type="text"/></div>
+              <div class="form-group"><label>Longitude</label><input id="lng" placeholder="73.7389" type="text"/></div>
+            </div>
+          </section>
+
+          <!-- 3. Owner -->
+          <section class="form-section">
+            <h3>Owner Details</h3>
+            <p class="section-hint">Kept internal — not shown on customer pages.</p>
+            <div class="form-row">
+              <div class="form-group"><label>Owner Name *</label><input required id="ownerName" placeholder="Mr. / Ms. ..."/></div>
+              <div class="form-group"><label>Owner Phone *</label><input required id="ownerPhone" type="tel" placeholder="+91 98XXX XXXXX"/></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Owner Email</label><input id="ownerEmail" type="email" placeholder="owner@email.com"/></div>
+              <div class="form-group"><label>PAN / Aadhaar Ref</label><input id="ownerIdRef" placeholder="Last 4 digits"/></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Exclusivity Start *</label>
+                <input required type="date" id="listedOn"/>
+              </div>
+              <div class="form-group">
+                <label>Exclusivity End (90 days)</label>
+                <input type="date" id="exclusivityEnds" readonly/>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Pricing -->
+          <section class="form-section">
+            <h3>Pricing</h3>
+            <p class="section-hint">Pricing is set after the physical inspection and internal rating.</p>
+            <div class="form-row-3">
+              <div class="form-group"><label>Asking Price (₹) *</label><input required type="number" id="askingPrice" placeholder="9500000"/></div>
+              <div class="form-group"><label>Price per Sq.Ft. (₹)</label><input type="number" id="pricePerSqft" placeholder="Auto-calc"/></div>
+              <div class="form-group"><label>Maintenance (₹/mo)</label><input type="number" id="maintenance" placeholder="3500"/></div>
+            </div>
+            <div class="form-row">
+              <label class="toggle-field"><input type="checkbox" id="negotiable" checked/> Price is negotiable</label>
+              <label class="toggle-field"><input type="checkbox" id="loanEligible" checked/> Home loan eligible</label>
+            </div>
+          </section>
+
+          <!-- 5. Media -->
+          <section class="form-section">
+            <h3>Photos &amp; 360° View</h3>
+            <p class="section-hint">Upload marketing-production photos. 360° is optional but recommended.</p>
+            <div class="photo-dropzone" id="dropzone">
+              <div style="font-family:var(--font-display);font-size:1.2rem;color:var(--navy);margin-bottom:0.3rem;">Drop photos here or click to upload</div>
+              <div class="hint">JPG / PNG · Recommended: 8–15 photos, 1600×1200 px</div>
+            </div>
+            <div class="photo-preview" id="photo-preview"></div>
+            <div class="form-row" style="margin-top:1.5rem;">
+              <div class="form-group" style="grid-column:1/-1;">
+                <label>360° Panorama URL</label>
+                <input id="panoramaUrl" placeholder="https://... (equirectangular image URL)"/>
+                <div class="form-hint">Pannellum-compatible equirectangular JPG. Leave blank if not available.</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Amenities</label>
+              <div class="amenity-checkbox-grid" id="amenities"></div>
+            </div>
+          </section>
+
+          <!-- 6. Legal -->
+          <section class="form-section">
+            <h3>Legal &amp; Documentation</h3>
+            <p class="section-hint">Verified by Legal &amp; Admin department before listing goes live.</p>
+            <div class="form-row">
+              <div class="form-group"><label>RERA Number</label><input id="reraNumber" placeholder="P52100012345"/></div>
+              <div class="form-group"><label>Survey / CTS / Plot No.</label><input id="plotNumber"/></div>
+            </div>
+            <div class="form-row-3">
+              <label class="toggle-field"><input type="checkbox" id="titleClear" checked/> Title Clear</label>
+              <label class="toggle-field"><input type="checkbox" id="ocReceived" checked/> OC Received</label>
+              <label class="toggle-field"><input type="checkbox" id="mortgageFree" checked/> Mortgage Free</label>
+            </div>
+            <div class="form-group">
+              <label>Legal Notes</label>
+              <textarea id="legalNotes" rows="3" placeholder="Any pending verifications, disputes, or special conditions."></textarea>
+            </div>
+          </section>
+
+          <!-- 7. Listing meta -->
+          <section class="form-section">
+            <h3>Listing Configuration</h3>
+            <p class="section-hint">How this property will appear across the site and be routed to a sales executive.</p>
+            <div class="form-row-3">
+              <div class="form-group"><label>Internal Rating *</label><select required id="rating">
+                <option value="A+">A+ Rated (Best)</option>
+                <option value="A" selected>A Rated</option>
+                <option value="B+">B+ Rated</option>
+                <option value="C">C Rated</option>
+              </select></div>
+              <div class="form-group"><label>Availability *</label><select required id="availability"></select></div>
+              <div class="form-group"><label>Listing Status *</label><select required id="status">
+                <option value="active" selected>Active</option>
+                <option value="pending">Pending Review</option>
+                <option value="sold">Sold</option>
+                <option value="paused">Paused</option>
+              </select></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Badge Text</label><input id="badge" placeholder="e.g. Ready to Move / Investor Pick"/></div>
+              <div class="form-group"><label>Assigned Executive *</label><select required id="executiveId"></select></div>
+            </div>
+          </section>
+
+        </form>
+      </div>
+    </div>
+
+    <div class="adm-footer-bar">
+      <div class="left" id="editing-label">Adding new property</div>
+      <div style="display:flex;gap:0.6rem;">
+        <a href="admin-properties.html" class="btn-outline btn-sm" style="font-family:var(--font-body);">Cancel</a>
+        <button type="submit" form="prop-form" class="btn-primary" style="font-family:var(--font-body);">Save Property</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+<script>
+  const editId = getQueryParam('id');
+  mountAdmin('add',
+    editId ? 'Edit Property' : 'Add New Property',
+    editId ? 'Properties' : 'Properties',
+    ''
+  );
+
+  // Populate dropdowns
+  function opt(sel, arr, sel2) {
+    arr.forEach(v => sel.appendChild(new Option(v, v, false, sel2 === v)));
+  }
+  opt(document.getElementById('type'), PROPERTY_TYPES, 'Apartment');
+  opt(document.getElementById('furnishing'), FURNISHING, 'Semi-Furnished');
+  opt(document.getElementById('facing'), FACING);
+  opt(document.getElementById('availability'), AVAILABILITY, 'Ready to Move');
+  opt(document.getElementById('locality'), LOCATIONS.slice().sort());
+  EXECUTIVES.forEach(e => document.getElementById('executiveId').appendChild(new Option(`${e.name} (${e.title})`, e.id)));
+
+  // Amenities
+  const amC = document.getElementById('amenities');
+  AMENITY_LIBRARY.forEach(a => {
+    const id = 'am_' + a.replace(/\W+/g,'_');
+    const l = document.createElement('label');
+    l.innerHTML = `<input type="checkbox" value="${a}" id="${id}"/> ${a}`;
+    amC.appendChild(l);
+  });
+  amC.addEventListener('change', () => {
+    amC.querySelectorAll('label').forEach(l => l.classList.toggle('checked', l.querySelector('input').checked));
+  });
+
+  // Photo dropzone (mocked — just names)
+  const photos = [];
+  const dz = document.getElementById('dropzone');
+  const preview = document.getElementById('photo-preview');
+  function renderPreview() {
+    preview.innerHTML = photos.map((p,i) =>
+      `<div class="chip-img">Photo ${i+1}<button type="button" onclick="removePhoto(${i})" aria-label="Remove">×</button></div>`
+    ).join('');
+  }
+  window.removePhoto = (i) => { photos.splice(i,1); renderPreview(); };
+  dz.addEventListener('click', () => {
+    const input = document.createElement('input');
+    input.type = 'file'; input.multiple = true; input.accept = 'image/*';
+    input.onchange = (e) => {
+      Array.from(e.target.files).forEach(f => photos.push({name:f.name}));
+      renderPreview();
+    };
+    input.click();
+  });
+
+  // Auto-calc price-per-sqft
+  const priceEl = document.getElementById('askingPrice');
+  const areaEl = document.getElementById('carpetArea');
+  const psqftEl = document.getElementById('pricePerSqft');
+  function recalc() {
+    const p = +priceEl.value || 0; const a = +areaEl.value || 0;
+    if (p > 0 && a > 0) psqftEl.value = Math.round(p/a);
+  }
+  priceEl.addEventListener('input', recalc);
+  areaEl.addEventListener('input', recalc);
+
+  // Exclusivity auto +90 days
+  const listedEl = document.getElementById('listedOn');
+  const endEl = document.getElementById('exclusivityEnds');
+  function setDefaultDate() {
+    const t = new Date(); listedEl.value = t.toISOString().slice(0,10);
+    calcEnd();
+  }
+  function calcEnd() {
+    const d = new Date(listedEl.value); d.setDate(d.getDate() + 90);
+    endEl.value = d.toISOString().slice(0,10);
+  }
+  listedEl.addEventListener('change', calcEnd);
+  setDefaultDate();
+
+  // Pre-fill if editing
+  if (editId) {
+    const p = getPropertyById(editId);
+    if (p) {
+      document.getElementById('editing-label').textContent = `Editing: ${p.projectName}`;
+      document.getElementById('projectName').value = p.projectName;
+      document.getElementById('title').value = p.title;
+      document.getElementById('type').value = p.type;
+      document.getElementById('bhk').value = p.bhk;
+      document.getElementById('builtYear').value = p.builtYear;
+      document.getElementById('carpetArea').value = p.carpetArea;
+      document.getElementById('builtUpArea').value = p.builtUpArea;
+      document.getElementById('furnishing').value = p.furnishing;
+      document.getElementById('bathrooms').value = p.bathrooms;
+      document.getElementById('balconies').value = p.balconies;
+      document.getElementById('facing').value = p.facing;
+      document.getElementById('floor').value = p.floor;
+      document.getElementById('totalFloors').value = p.totalFloors;
+      document.getElementById('description').value = p.description;
+      document.getElementById('locality').value = p.locality;
+      document.getElementById('address').value = p.address;
+      document.getElementById('ownerName').value = p.ownerName || '';
+      document.getElementById('ownerPhone').value = p.ownerPhone || '';
+      document.getElementById('ownerEmail').value = p.ownerEmail || '';
+      document.getElementById('listedOn').value = p.listedOn;
+      document.getElementById('exclusivityEnds').value = p.exclusivityEnds;
+      document.getElementById('askingPrice').value = p.askingPrice;
+      document.getElementById('pricePerSqft').value = p.pricePerSqft;
+      document.getElementById('maintenance').value = p.maintenance;
+      document.getElementById('negotiable').checked = !!p.negotiable;
+      document.getElementById('loanEligible').checked = !!p.loanEligible;
+      document.getElementById('panoramaUrl').value = p.panoramaUrl || '';
+      document.getElementById('reraNumber').value = p.reraNumber || '';
+      document.getElementById('titleClear').checked = !!p.titleClear;
+      document.getElementById('ocReceived').checked = !!p.ocReceived;
+      document.getElementById('rating').value = p.rating;
+      document.getElementById('availability').value = p.availability;
+      document.getElementById('status').value = p.status;
+      document.getElementById('badge').value = p.badge || '';
+      document.getElementById('executiveId').value = p.executiveId;
+      (p.amenities || []).forEach(a => {
+        const id = 'am_' + a.replace(/\W+/g,'_');
+        const cb = document.getElementById(id);
+        if (cb) { cb.checked = true; cb.closest('label').classList.add('checked'); }
+      });
+      // Photos
+      (p.images || []).forEach((img,i) => photos.push({name: `photo-${i+1}.jpg`}));
+      renderPreview();
+    }
+  }
+
+  function saveProperty(e) {
+    e.preventDefault();
+    recalc();
+    const selected = Array.from(document.querySelectorAll('#amenities input:checked')).map(x => x.value);
+    const payload = {
+      id: editId || 'p' + Date.now(),
+      projectName: document.getElementById('projectName').value.trim(),
+      title: document.getElementById('title').value.trim(),
+      type: document.getElementById('type').value,
+      bhk: +document.getElementById('bhk').value,
+      builtYear: +document.getElementById('builtYear').value,
+      carpetArea: +document.getElementById('carpetArea').value,
+      builtUpArea: +document.getElementById('builtUpArea').value || Math.round(+document.getElementById('carpetArea').value * 1.12),
+      furnishing: document.getElementById('furnishing').value,
+      bathrooms: +document.getElementById('bathrooms').value,
+      balconies: +document.getElementById('balconies').value,
+      facing: document.getElementById('facing').value,
+      floor: +document.getElementById('floor').value,
+      totalFloors: +document.getElementById('totalFloors').value,
+      description: document.getElementById('description').value.trim(),
+      locality: document.getElementById('locality').value,
+      city: 'Pune',
+      address: document.getElementById('address').value.trim(),
+      ownerName: document.getElementById('ownerName').value.trim(),
+      ownerPhone: document.getElementById('ownerPhone').value.trim(),
+      ownerEmail: document.getElementById('ownerEmail').value.trim(),
+      askingPrice: +document.getElementById('askingPrice').value,
+      pricePerSqft: +document.getElementById('pricePerSqft').value,
+      maintenance: +document.getElementById('maintenance').value || 0,
+      negotiable: document.getElementById('negotiable').checked,
+      loanEligible: document.getElementById('loanEligible').checked,
+      titleClear: document.getElementById('titleClear').checked,
+      ocReceived: document.getElementById('ocReceived').checked,
+      reraNumber: document.getElementById('reraNumber').value.trim(),
+      rating: document.getElementById('rating').value,
+      availability: document.getElementById('availability').value,
+      status: document.getElementById('status').value,
+      badge: document.getElementById('badge').value.trim() || document.getElementById('availability').value,
+      executiveId: document.getElementById('executiveId').value,
+      listedOn: document.getElementById('listedOn').value,
+      exclusivityEnds: document.getElementById('exclusivityEnds').value,
+      amenities: selected,
+      images: photos.map((_,i) => 'img' + (i+1)),
+      has360: !!document.getElementById('panoramaUrl').value.trim(),
+      panoramaUrl: document.getElementById('panoramaUrl').value.trim(),
+      heroColor: ['#1E3A5F','#162130','#0F2535','#1C3145','#112030','#0D1B2A'][Math.floor(Math.random()*6)]
+    };
+
+    const all = getProperties();
+    const idx = all.findIndex(x => x.id === payload.id);
+    if (idx >= 0) all[idx] = { ...all[idx], ...payload };
+    else all.unshift(payload);
+    saveProperties(all);
+    toast(editId ? 'Property updated.' : 'Property added.');
+    setTimeout(() => location.href = 'admin-properties.html', 500);
+  }
+</script>
+</body>
+</html>

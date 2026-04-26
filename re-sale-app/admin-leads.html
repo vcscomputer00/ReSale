@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Leads &amp; Visits · Re.Sale Staff</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="stylesheet" href="css/admin.css" />
+<style>
+  .pipeline {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    gap: 0.8rem; margin-bottom: 1.5rem;
+  }
+  .pipe-col {
+    background: var(--white); border: 1px solid var(--border-soft);
+    padding: 0.9rem; min-height: 120px;
+  }
+  .pipe-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 0.7rem; padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .pipe-head h4 {
+    font-family: var(--font-body); font-size: 0.72rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-muted); font-weight: 500;
+  }
+  .pipe-count {
+    font-family: var(--font-display); font-size: 1.2rem;
+    color: var(--navy); font-weight: 600;
+  }
+  .pipe-item {
+    background: var(--cream); padding: 0.7rem 0.8rem;
+    margin-bottom: 0.6rem; font-size: 0.82rem;
+    border-left: 3px solid var(--gold);
+  }
+  .pipe-item .nm { color: var(--navy); font-weight: 500; }
+  .pipe-item .sub { color: var(--text-muted); font-size: 0.72rem; margin-top: 0.2rem; }
+
+  .toolbar {
+    display: flex; gap: 0.7rem; margin-bottom: 1.2rem;
+    flex-wrap: wrap; align-items: center;
+  }
+  .toolbar input, .toolbar select {
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--border-soft); background: var(--white);
+    font-size: 0.85rem; color: var(--navy); min-width: 180px;
+  }
+  select.status-select {
+    padding: 0.3rem 0.6rem; font-size: 0.78rem; border: 1px solid var(--border-soft);
+    background: var(--white); color: var(--navy); font-family: var(--font-body);
+  }
+
+  @media (max-width: 900px) { .pipeline { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body class="admin">
+
+<div class="admin-shell">
+  <div id="adm-sidebar"></div>
+  <main class="adm-main">
+    <div id="adm-topbar"></div>
+
+    <div class="adm-content">
+
+      <!-- Pipeline -->
+      <div class="pipeline" id="pipeline"></div>
+
+      <!-- Filter toolbar -->
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Search buyer, phone, property…"/>
+        <select id="f-status">
+          <option value="">All statuses</option>
+          <option>New</option><option>Contacted</option>
+          <option>Visit Scheduled</option><option>Visited</option>
+          <option>Negotiating</option><option>Closed</option>
+        </select>
+        <select id="f-source">
+          <option value="">All sources</option>
+          <option>Landing form</option>
+          <option>Property page</option>
+          <option>Phone call</option>
+          <option>Referral</option>
+        </select>
+      </div>
+
+      <div class="adm-card adm-card-tight">
+        <div class="adm-card-body" style="padding:0;overflow-x:auto;">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th>Buyer</th>
+                <th>Contact</th>
+                <th>Property</th>
+                <th>Source</th>
+                <th>Visit</th>
+                <th>Assigned To</th>
+                <th>Status</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+<script>
+  mountAdmin('leads', 'Leads & Site Visits', 'CRM',
+    `<button class="btn-outline btn-sm" style="font-family:var(--font-body);" onclick="exportCSV()">Export CSV</button>`
+  );
+
+  const STATUSES = ['New','Contacted','Visit Scheduled','Visited','Negotiating','Closed'];
+
+  function renderPipeline() {
+    const all = getLeads();
+    const wrap = document.getElementById('pipeline');
+    wrap.innerHTML = STATUSES.map(s => {
+      const items = all.filter(l => l.status === s);
+      const slice = items.slice(0, 4);
+      return `<div class="pipe-col">
+        <div class="pipe-head"><h4>${s}</h4><div class="pipe-count">${items.length}</div></div>
+        ${slice.map(l => {
+          const p = l.propertyId ? getPropertyById(l.propertyId) : null;
+          return `<div class="pipe-item">
+            <div class="nm">${l.buyerName}</div>
+            <div class="sub">${p ? p.projectName : 'General enquiry'}</div>
+          </div>`;
+        }).join('')}
+        ${items.length > 4 ? `<div class="sub" style="padding:0.4rem 0.2rem;font-size:0.72rem;color:var(--text-muted);">+ ${items.length - 4} more</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  function renderRows() {
+    const q = (document.getElementById('search').value||'').toLowerCase().trim();
+    const fs = document.getElementById('f-status').value;
+    const fsrc = document.getElementById('f-source').value;
+    let list = getLeads();
+    if (q) list = list.filter(l => (l.buyerName + ' ' + (l.phone||'') + ' ' + (l.email||'') + ' ' + (l.notes||'')).toLowerCase().includes(q));
+    if (fs) list = list.filter(l => l.status === fs);
+    if (fsrc) list = list.filter(l => l.source === fsrc);
+
+    const tbody = document.getElementById('rows');
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:3rem;">No leads match.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = list.map(l => {
+      const p = l.propertyId ? getPropertyById(l.propertyId) : null;
+      const exec = p ? getExecutiveById(p.executiveId) : null;
+      const statusOptions = STATUSES.map(s => `<option ${s===l.status?'selected':''}>${s}</option>`).join('');
+      return `<tr>
+        <td>
+          <div class="name">${l.buyerName}</div>
+          <div class="sub">${formatDate(l.createdAt)}</div>
+        </td>
+        <td>
+          <div>${l.phone}</div>
+          <div class="sub">${l.email || '—'}</div>
+        </td>
+        <td>${p ? `<a href="property.html?id=${p.id}" target="_blank">${p.projectName}</a><div class="sub">${p.bhk} BHK · ${p.locality}</div>` : '<span class="sub">General</span>'}</td>
+        <td><span class="sub">${l.source}</span></td>
+        <td>${l.visitDate ? new Date(l.visitDate).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) : '<span class="sub">—</span>'}</td>
+        <td>${exec ? exec.name : '<span class="sub">Unassigned</span>'}</td>
+        <td><select class="status-select" onchange="setStatus('${l.id}', this.value)">${statusOptions}</select></td>
+        <td style="max-width:280px;"><span class="sub">${l.notes||''}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  window.setStatus = function(id, s) {
+    const all = getLeads();
+    const l = all.find(x => x.id === id);
+    if (l) { l.status = s; saveLeads(all); toast('Status updated.'); renderPipeline(); }
+  };
+
+  window.exportCSV = function() {
+    const rows = [['Buyer','Phone','Email','Property','Source','Visit','Status','Created','Notes']];
+    getLeads().forEach(l => {
+      const p = l.propertyId ? getPropertyById(l.propertyId) : null;
+      rows.push([l.buyerName,l.phone,l.email||'', p?p.projectName:'', l.source, l.visitDate||'', l.status, l.createdAt, (l.notes||'').replace(/\n/g,' ')]);
+    });
+    const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(',')).join('\n');
+    const blob = new Blob([csv], {type: 'text/csv'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `resale-leads-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+  };
+
+  ['search','f-status','f-source'].forEach(id => document.getElementById(id).addEventListener('input', renderRows));
+  renderPipeline();
+  renderRows();
+</script>
+</body>
+</html>

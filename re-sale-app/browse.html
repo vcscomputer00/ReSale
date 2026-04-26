@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Browse Properties · Re.Sale</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<style>
+  .page-hero {
+    padding: 100px 5% 40px;
+    background: var(--navy);
+    color: var(--white);
+  }
+  .page-hero .container { max-width: 1280px; margin: 0 auto; }
+  .page-hero h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    margin-bottom: 0.6rem;
+  }
+  .page-hero h1 em { color: var(--gold); font-style: italic; }
+  .page-hero p { color: rgba(255,255,255,0.55); font-size: 0.95rem; }
+  .crumbs {
+    display: flex; gap: 0.5rem; font-size: 0.78rem;
+    color: rgba(255,255,255,0.5); margin-bottom: 1rem;
+  }
+  .crumbs a { color: rgba(255,255,255,0.8); }
+
+  .browse {
+    background: var(--cream);
+    padding: 2.5rem 5% 5rem;
+  }
+  .browse-inner {
+    max-width: 1280px; margin: 0 auto;
+    display: grid; grid-template-columns: 280px 1fr; gap: 2rem;
+    align-items: start;
+  }
+  /* Filter sidebar */
+  .filters {
+    background: var(--white); border: 1px solid var(--border);
+    padding: 1.5rem;
+    position: sticky; top: 90px;
+  }
+  .filters h4 {
+    font-family: var(--font-body);
+    font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .filters h4 a { font-size: 0.7rem; color: var(--text-muted); text-transform: none; letter-spacing: 0.02em; }
+  .filter-group { margin-bottom: 1.6rem; padding-bottom: 1.4rem; border-bottom: 1px solid var(--border-soft); }
+  .filter-group:last-child { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+  .filter-label { font-size: 0.78rem; font-weight: 500; color: var(--navy); margin-bottom: 0.7rem; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .chip {
+    padding: 0.35rem 0.8rem; font-size: 0.76rem;
+    border: 1px solid var(--border); color: var(--text-mid);
+    cursor: pointer; background: var(--white);
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .chip.active { background: var(--navy); color: var(--gold); border-color: var(--navy); }
+  .chip:hover { border-color: var(--gold); }
+  .checkbox-list { max-height: 220px; overflow-y: auto; padding-right: 6px; }
+  .checkbox-list label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.82rem; color: var(--text-mid);
+    padding: 0.3rem 0; cursor: pointer;
+  }
+  .checkbox-list input { width: 16px; height: 16px; accent-color: var(--navy); }
+  .range-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .range-inputs input {
+    width: 100%; padding: 0.5rem 0.6rem;
+    border: 1px solid var(--border);
+    font-size: 0.85rem; color: var(--navy);
+    background: var(--white);
+  }
+
+  /* Results header */
+  .results-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;
+  }
+  .results-count {
+    font-family: var(--font-display); font-size: 1.2rem;
+    color: var(--navy); font-weight: 600;
+  }
+  .results-count span { color: var(--gold); }
+  .sort-bar { display: flex; align-items: center; gap: 0.6rem; font-size: 0.82rem; color: var(--text-muted); }
+  .sort-bar select {
+    padding: 0.5rem 0.8rem; border: 1px solid var(--border);
+    background: var(--white); font-size: 0.82rem; color: var(--navy);
+    font-family: var(--font-body);
+  }
+
+  .listings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+  .empty-state {
+    text-align: center; padding: 4rem 2rem;
+    background: var(--white); border: 1px solid var(--border);
+  }
+  .empty-state h3 { font-size: 1.4rem; color: var(--navy); margin-bottom: 0.6rem; }
+  .empty-state p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+  .active-filters {
+    display: flex; flex-wrap: wrap; gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .active-filter-chip {
+    background: var(--gold-pale); color: var(--navy);
+    font-size: 0.75rem; padding: 0.35rem 0.8rem;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .active-filter-chip button {
+    color: var(--navy-mid); font-size: 1.1rem; line-height: 1; padding: 0;
+  }
+
+  @media (max-width: 900px) {
+    .browse-inner { grid-template-columns: 1fr; }
+    .filters { position: static; }
+  }
+</style>
+</head>
+<body>
+
+<div id="site-nav"></div>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="crumbs"><a href="index.html">Home</a> · <span>Properties</span></div>
+    <h1>Verified Resale Properties in <em>Pune</em></h1>
+    <p>Physically inspected. Internally rated. Sold by corporate executives — not local brokers.</p>
+  </div>
+</section>
+
+<section class="browse">
+  <div class="browse-inner">
+
+    <!-- Filters -->
+    <aside class="filters">
+      <h4>Filters <a href="#" onclick="clearFilters();return false;">Clear all</a></h4>
+
+      <div class="filter-group">
+        <div class="filter-label">BHK</div>
+        <div class="chip-row" id="f-bhk">
+          <div class="chip" data-v="1">1 BHK</div>
+          <div class="chip" data-v="2">2 BHK</div>
+          <div class="chip" data-v="3">3 BHK</div>
+          <div class="chip" data-v="4">4 BHK+</div>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">Budget</div>
+        <div class="range-inputs">
+          <input type="number" id="f-pmin" placeholder="Min (₹)" />
+          <input type="number" id="f-pmax" placeholder="Max (₹)" />
+        </div>
+        <div class="form-hint">Use full values, e.g. 8000000 for 80L</div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">Locality</div>
+        <div class="checkbox-list" id="f-loc"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">Property Type</div>
+        <div class="chip-row" id="f-type"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">Furnishing</div>
+        <div class="chip-row" id="f-furn"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">Rating</div>
+        <div class="chip-row" id="f-rating">
+          <div class="chip" data-v="A+">A+ Rated</div>
+          <div class="chip" data-v="A">A Rated</div>
+          <div class="chip" data-v="B+">B+ Rated</div>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">Features</div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:0.82rem;cursor:pointer;">
+          <input type="checkbox" id="f-360" style="width:16px;height:16px;accent-color:var(--navy);"/>
+          360° View Available
+        </label>
+      </div>
+    </aside>
+
+    <!-- Results -->
+    <main>
+      <div class="results-header">
+        <div class="results-count"><span id="r-count">0</span> properties found</div>
+        <div class="sort-bar">
+          Sort by
+          <select id="sort">
+            <option value="newest">Newest first</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Best Rated</option>
+            <option value="area-desc">Largest Area</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="active-filters" id="active-filters"></div>
+
+      <div class="listings-grid" id="grid"></div>
+    </main>
+
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  mountCustomerShell('browse');
+
+  const state = { bhk: [], pmin: null, pmax: null, loc: [], type: [], furn: [], rating: [], only360: false, sort: 'newest' };
+
+  // Pre-fill from URL
+  const qp = new URLSearchParams(location.search);
+  if (qp.get('bhk')) state.bhk = [parseInt(qp.get('bhk'))];
+  if (qp.get('loc')) state.loc = [qp.get('loc')];
+  if (qp.get('sort')) state.sort = qp.get('sort') === 'rating' ? 'rating' : state.sort;
+  if (qp.get('budget')) {
+    const [mn, mx] = qp.get('budget').split('-').map(Number);
+    state.pmin = mn; state.pmax = mx;
+  }
+
+  // Build filter chip/checkbox UI
+  function buildChips(containerId, values, stateKey) {
+    const c = document.getElementById(containerId);
+    c.innerHTML = values.map(v => `<div class="chip ${state[stateKey].includes(typeof v === 'number' ? v : v) ? 'active':''}" data-v="${v}">${v}</div>`).join('');
+    c.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', () => {
+      const v = ch.dataset.v;
+      const cast = stateKey === 'bhk' ? parseInt(v) : v;
+      const i = state[stateKey].indexOf(cast);
+      if (i >= 0) state[stateKey].splice(i,1); else state[stateKey].push(cast);
+      ch.classList.toggle('active');
+      applyFilters();
+    }));
+  }
+  function buildCheckboxes(containerId, values, stateKey) {
+    const c = document.getElementById(containerId);
+    c.innerHTML = values.map(v =>
+      `<label><input type="checkbox" value="${v}" ${state[stateKey].includes(v) ? 'checked':''}/>${v}</label>`).join('');
+    c.querySelectorAll('input').forEach(cb => cb.addEventListener('change', () => {
+      const v = cb.value;
+      if (cb.checked) state[stateKey].push(v);
+      else state[stateKey] = state[stateKey].filter(x => x !== v);
+      applyFilters();
+    }));
+  }
+
+  // Existing chip rows
+  document.querySelectorAll('#f-bhk .chip').forEach(ch => {
+    if (state.bhk.includes(parseInt(ch.dataset.v))) ch.classList.add('active');
+    ch.addEventListener('click', () => {
+      const v = parseInt(ch.dataset.v);
+      const i = state.bhk.indexOf(v);
+      if (i >= 0) state.bhk.splice(i,1); else state.bhk.push(v);
+      ch.classList.toggle('active');
+      applyFilters();
+    });
+  });
+  document.querySelectorAll('#f-rating .chip').forEach(ch => {
+    if (state.rating.includes(ch.dataset.v)) ch.classList.add('active');
+    ch.addEventListener('click', () => {
+      const v = ch.dataset.v;
+      const i = state.rating.indexOf(v);
+      if (i >= 0) state.rating.splice(i,1); else state.rating.push(v);
+      ch.classList.toggle('active');
+      applyFilters();
+    });
+  });
+
+  buildCheckboxes('f-loc', LOCATIONS.slice().sort(), 'loc');
+  buildChips('f-type', PROPERTY_TYPES, 'type');
+  buildChips('f-furn', FURNISHING, 'furn');
+
+  // Price inputs
+  if (state.pmin) document.getElementById('f-pmin').value = state.pmin;
+  if (state.pmax) document.getElementById('f-pmax').value = state.pmax;
+  document.getElementById('f-pmin').addEventListener('input', e => { state.pmin = e.target.value ? +e.target.value : null; applyFilters(); });
+  document.getElementById('f-pmax').addEventListener('input', e => { state.pmax = e.target.value ? +e.target.value : null; applyFilters(); });
+  document.getElementById('f-360').addEventListener('change', e => { state.only360 = e.target.checked; applyFilters(); });
+  document.getElementById('sort').addEventListener('change', e => { state.sort = e.target.value; applyFilters(); });
+  document.getElementById('sort').value = state.sort;
+
+  function filterAndSort() {
+    let list = getProperties().filter(p => p.status === 'active');
+    if (state.bhk.length) list = list.filter(p => state.bhk.includes(p.bhk) || (state.bhk.includes(4) && p.bhk >= 4));
+    if (state.pmin) list = list.filter(p => p.askingPrice >= state.pmin);
+    if (state.pmax) list = list.filter(p => p.askingPrice <= state.pmax);
+    if (state.loc.length) list = list.filter(p => state.loc.includes(p.locality));
+    if (state.type.length) list = list.filter(p => state.type.includes(p.type));
+    if (state.furn.length) list = list.filter(p => state.furn.includes(p.furnishing));
+    if (state.rating.length) list = list.filter(p => state.rating.includes(p.rating));
+    if (state.only360) list = list.filter(p => p.has360);
+
+    const ratingWeight = { 'A+': 3, 'A': 2, 'B+': 1 };
+    switch (state.sort) {
+      case 'price-asc': list.sort((a,b) => a.askingPrice - b.askingPrice); break;
+      case 'price-desc': list.sort((a,b) => b.askingPrice - a.askingPrice); break;
+      case 'rating': list.sort((a,b) => (ratingWeight[b.rating]||0) - (ratingWeight[a.rating]||0)); break;
+      case 'area-desc': list.sort((a,b) => b.carpetArea - a.carpetArea); break;
+      default: list.sort((a,b) => new Date(b.listedOn) - new Date(a.listedOn));
+    }
+    return list;
+  }
+
+  function renderActiveFilters() {
+    const c = document.getElementById('active-filters');
+    const chips = [];
+    state.bhk.forEach(v => chips.push({label:`${v}${v===4?'+':''} BHK`, fn: () => { state.bhk = state.bhk.filter(x=>x!==v); }}));
+    state.loc.forEach(v => chips.push({label:v, fn: () => { state.loc = state.loc.filter(x=>x!==v); }}));
+    state.type.forEach(v => chips.push({label:v, fn: () => { state.type = state.type.filter(x=>x!==v); }}));
+    state.furn.forEach(v => chips.push({label:v, fn: () => { state.furn = state.furn.filter(x=>x!==v); }}));
+    state.rating.forEach(v => chips.push({label:`${v} Rated`, fn: () => { state.rating = state.rating.filter(x=>x!==v); }}));
+    if (state.pmin || state.pmax) chips.push({label:`${state.pmin ? formatINR(state.pmin):'Any'} – ${state.pmax ? formatINR(state.pmax):'Any'}`, fn: () => { state.pmin = state.pmax = null; document.getElementById('f-pmin').value=''; document.getElementById('f-pmax').value=''; }});
+    if (state.only360) chips.push({label:'360° View', fn: () => { state.only360 = false; document.getElementById('f-360').checked = false; }});
+
+    c.innerHTML = chips.map((ch,i) => `<span class="active-filter-chip">${ch.label}<button data-i="${i}" aria-label="Remove">×</button></span>`).join('');
+    c.querySelectorAll('button').forEach((b,i) => b.addEventListener('click', () => { chips[+b.dataset.i].fn(); rebuildFilters(); }));
+  }
+
+  function rebuildFilters() {
+    // Rebuild chip states
+    document.querySelectorAll('#f-bhk .chip').forEach(ch => ch.classList.toggle('active', state.bhk.includes(parseInt(ch.dataset.v))));
+    document.querySelectorAll('#f-rating .chip').forEach(ch => ch.classList.toggle('active', state.rating.includes(ch.dataset.v)));
+    document.querySelectorAll('#f-type .chip').forEach(ch => ch.classList.toggle('active', state.type.includes(ch.dataset.v)));
+    document.querySelectorAll('#f-furn .chip').forEach(ch => ch.classList.toggle('active', state.furn.includes(ch.dataset.v)));
+    document.querySelectorAll('#f-loc input').forEach(cb => cb.checked = state.loc.includes(cb.value));
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const list = filterAndSort();
+    document.getElementById('r-count').textContent = list.length;
+    const grid = document.getElementById('grid');
+    if (list.length === 0) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+        <h3>No properties match your filters</h3>
+        <p>Try widening your budget or removing a filter.</p>
+        <button class="btn-outline" onclick="clearFilters()">Clear all filters</button>
+      </div>`;
+    } else {
+      grid.innerHTML = list.map(renderPropertyCard).join('');
+      bindShortlistButtons();
+    }
+    renderActiveFilters();
+  }
+
+  function clearFilters() {
+    state.bhk = []; state.loc = []; state.type = []; state.furn = []; state.rating = [];
+    state.pmin = state.pmax = null; state.only360 = false;
+    document.getElementById('f-pmin').value = '';
+    document.getElementById('f-pmax').value = '';
+    document.getElementById('f-360').checked = false;
+    rebuildFilters();
+  }
+
+  applyFilters();
+</script>
+</body>
+</html>

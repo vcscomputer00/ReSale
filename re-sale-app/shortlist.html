@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My Shortlist · Re.Sale</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<style>
+  .page-hero {
+    padding: 100px 5% 40px;
+    background: var(--navy); color: var(--white);
+  }
+  .page-hero .container { max-width: 1280px; margin: 0 auto; }
+  .page-hero h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(2rem, 3.5vw, 3rem); margin-bottom: 0.4rem;
+  }
+  .page-hero h1 em { color: var(--gold); }
+  .page-hero p { color: rgba(255,255,255,0.55); font-size: 0.95rem; }
+
+  .shortlist-body { background: var(--cream); padding: 3rem 5% 6rem; }
+  .shortlist-body .container { max-width: 1280px; margin: 0 auto; }
+  .listings-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(320px,1fr)); gap: 1.5rem;
+  }
+  .empty-state {
+    text-align: center; padding: 6rem 2rem;
+    background: var(--white); border: 1px solid var(--border);
+  }
+  .empty-state h3 { font-family: var(--font-display); font-size: 1.6rem; color: var(--navy); margin-bottom: 0.6rem; }
+  .empty-state p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 2rem; }
+  .empty-icon {
+    width: 80px; height: 80px; margin: 0 auto 1.5rem;
+    border-radius: 50%; background: var(--gold-pale);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gold);
+  }
+
+  /* Compare view */
+  .compare-toggle { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+  .toggle-group { display: flex; border: 1px solid var(--border); background: var(--white); }
+  .toggle-group button {
+    padding: 0.6rem 1.2rem; font-size: 0.78rem; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-mid);
+    transition: background 0.2s, color 0.2s;
+  }
+  .toggle-group button.active { background: var(--navy); color: var(--gold); }
+
+  .compare-table {
+    background: var(--white); border: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .compare-table table { width: 100%; border-collapse: collapse; }
+  .compare-table th, .compare-table td {
+    padding: 1rem; text-align: left; border-bottom: 1px solid var(--border-soft);
+    font-size: 0.88rem; color: var(--navy); vertical-align: top;
+  }
+  .compare-table th {
+    background: var(--cream); font-family: var(--font-body);
+    font-weight: 500; font-size: 0.75rem;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
+  }
+  .compare-table td.head { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; }
+  .compare-table .remove {
+    color: var(--danger); font-size: 0.72rem; letter-spacing: 0.08em;
+    text-transform: uppercase; margin-top: 0.4rem; display: inline-block;
+  }
+</style>
+</head>
+<body>
+<div id="site-nav"></div>
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Your <em>Shortlist</em></h1>
+    <p>Properties you're considering. Compare, revisit, and schedule site visits.</p>
+  </div>
+</section>
+
+<section class="shortlist-body">
+  <div class="container">
+    <div class="compare-toggle" id="toggle-bar" style="display:none;">
+      <div class="results-count" style="font-family:var(--font-display);font-size:1.2rem;color:var(--navy);font-weight:600;"><span id="count">0</span> properties shortlisted</div>
+      <div class="toggle-group">
+        <button class="active" data-mode="grid">Grid View</button>
+        <button data-mode="compare">Compare Side-by-Side</button>
+      </div>
+    </div>
+
+    <div id="grid-view">
+      <div class="listings-grid" id="grid"></div>
+    </div>
+
+    <div id="compare-view" style="display:none;">
+      <div class="compare-table" id="compare-table"></div>
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  mountCustomerShell();
+
+  function renderShortlist() {
+    const ids = getShortlist();
+    const items = ids.map(id => getPropertyById(id)).filter(Boolean);
+
+    if (items.length === 0) {
+      document.getElementById('toggle-bar').style.display = 'none';
+      document.getElementById('grid').innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1;">
+        <div class="empty-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-7-10a5 5 0 019-3 5 5 0 019 3c0 5.65-7 10-7 10z"/></svg>
+        </div>
+        <h3>No shortlisted properties yet</h3>
+        <p>Tap the heart on any listing to save it here for later.</p>
+        <a href="browse.html" class="btn-primary">Browse properties →</a>
+      </div>`;
+      document.getElementById('compare-view').style.display = 'none';
+      return;
+    }
+
+    document.getElementById('toggle-bar').style.display = 'flex';
+    document.getElementById('count').textContent = items.length;
+    document.getElementById('grid').innerHTML = items.map(renderPropertyCard).join('');
+    bindShortlistButtons();
+
+    // Compare table
+    const rows = [
+      ['Project', p => p.projectName],
+      ['Locality', p => p.locality],
+      ['Type', p => `${p.bhk} BHK ${p.type}`],
+      ['Carpet Area', p => formatInt(p.carpetArea) + ' sq.ft.'],
+      ['Price', p => formatINR(p.askingPrice)],
+      ['Price / sq.ft.', p => '₹' + formatInt(p.pricePerSqft)],
+      ['Furnishing', p => p.furnishing],
+      ['Facing', p => p.facing],
+      ['Floor', p => `${p.floor} of ${p.totalFloors}`],
+      ['Rating', p => `<span class="rating-pill r-${p.rating === 'A+'?'aplus':p.rating === 'A'?'a':'bplus'}">${p.rating} Rated</span>`],
+      ['Year Built', p => p.builtYear],
+      ['Maintenance', p => formatINR(p.maintenance) + '/mo'],
+      ['Availability', p => p.availability],
+      ['Executive', p => getExecutiveById(p.executiveId).name],
+      ['', p => `<a href="property.html?id=${p.id}" class="btn-outline btn-sm">View →</a>
+                 <a href="#" class="remove" onclick="event.preventDefault(); removeFromShortlist('${p.id}')">Remove ×</a>`]
+    ];
+    let html = '<table><thead><tr><th></th>';
+    items.forEach(p => html += `<th><td class="head">${p.projectName}</td></th>`);
+    html += '</tr></thead><tbody>';
+    rows.forEach(([label, fn]) => {
+      html += `<tr><th>${label}</th>`;
+      items.forEach(p => html += `<td>${fn(p)}</td>`);
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+    document.getElementById('compare-table').innerHTML = html;
+  }
+
+  window.removeFromShortlist = function(id) {
+    toggleShortlist(id);
+    renderShortlist();
+    toast('Removed from shortlist');
+  };
+
+  document.querySelectorAll('#toggle-bar .toggle-group button').forEach(b =>
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#toggle-bar .toggle-group button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      const m = b.dataset.mode;
+      document.getElementById('grid-view').style.display = m === 'grid' ? 'block' : 'none';
+      document.getElementById('compare-view').style.display = m === 'compare' ? 'block' : 'none';
+    })
+  );
+
+  renderShortlist();
+</script>
+</body>
+</html>
